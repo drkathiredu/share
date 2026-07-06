@@ -16,8 +16,8 @@ COPY app/ ./app/
 # Mozilla's prebuilt "web/" bundle, since the GitHub release zip's asset
 # naming has changed across versions and wasn't reliable to pin here.
 RUN mkdir -p /app/app/static/pdfjs \
-    && curl -fL -o /app/app/static/pdfjs/pdf.min.js https://unpkg.com/pdfjs-dist@4.0.379/build/pdf.min.js \
-    && curl -fL -o /app/app/static/pdfjs/pdf.worker.min.js https://unpkg.com/pdfjs-dist@4.0.379/build/pdf.worker.min.js
+    && curl -fL -o /app/app/static/pdfjs/pdf.min.js https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js \
+    && curl -fL -o /app/app/static/pdfjs/pdf.worker.min.js https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js
 
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
