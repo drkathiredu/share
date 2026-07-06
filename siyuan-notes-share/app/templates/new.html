@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share a SiYuan note</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: 60px auto; padding: 0 20px; }
+  label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; }
+  input { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+  button { margin-top: 24px; width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+  .hint { color: #777; font-size: 13px; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <h2>Share a note</h2>
+  <p class="hint">In SiYuan, open the note's menu → "Copy" → "Copy Doc ID", then paste it below.</p>
+  <form method="post" action="/new">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>SiYuan Document ID</label>
+    <input type="text" name="doc_id" placeholder="e.g. 20260706153012-abcdefg" required>
+
+    <label>Password (optional, recommended)</label>
+    <input type="text" name="password" placeholder="Leave blank for no password">
+
+    <label>Expires after (days)</label>
+    <input type="number" name="expiry_days" value="7" min="1">
+
+    <button type="submit">Create share link</button>
+  </form>
+</body>
+</html>

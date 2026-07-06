@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Viewer</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #525659; height: 100%; }
+  #toolbar {
+    position: sticky; top: 0; z-index: 10;
+    background: #323639; color: #eee; padding: 8px 12px;
+    display: flex; align-items: center; gap: 12px; font-family: system-ui, sans-serif; font-size: 14px;
+  }
+  #toolbar button { background: #454b4f; color: #eee; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+  #toolbar button:disabled { opacity: 0.4; cursor: default; }
+  #page-info { min-width: 90px; text-align: center; }
+  #viewer { display: flex; flex-direction: column; align-items: center; padding: 16px 0; gap: 12px; }
+  canvas { box-shadow: 0 2px 8px rgba(0,0,0,0.4); background: white; }
+  #loading { color: #eee; font-family: system-ui, sans-serif; padding: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <button id="prev">‹ Prev</button>
+  <span id="page-info">Page - / -</span>
+  <button id="next">Next ›</button>
+  <span style="flex:1"></span>
+  <button id="zoom-out">−</button>
+  <span id="zoom-level">100%</span>
+  <button id="zoom-in">+</button>
+</div>
+<div id="loading">Loading PDF…</div>
+<div id="viewer"></div>
+
+<script src="/static/pdfjs/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/pdfjs/pdf.worker.min.js';
+
+  const params = new URLSearchParams(window.location.search);
+  const fileUrl = params.get('file');
+  const viewerEl = document.getElementById('viewer');
+  const loadingEl = document.getElementById('loading');
+  const pageInfoEl = document.getElementById('page-info');
+  const zoomLevelEl = document.getElementById('zoom-level');
+
+  let pdfDoc = null;
+  let scale = 1.2;
+  let currentPage = 1;
+
+  async function renderPage(num) {
+    const page = await pdfDoc.getPage(num);
+    const viewport = page.getViewport({ scale });
+    let canvas = document.getElementById('page-' + num);
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'page-' + num;
+      viewerEl.appendChild(canvas);
+    }
+    const context = canvas.getContext('2d');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({ canvasContext: context, viewport }).promise;
+  }
+
+  async function renderAll() {
+    viewerEl.innerHTML = '';
+    for (let i = 1; i <= pdfDoc.numPages; i++) {
+      await renderPage(i);
+    }
+  }
+
+  function updateToolbar() {
+    pageInfoEl.textContent = 'Page ' + currentPage + ' / ' + pdfDoc.numPages;
+    zoomLevelEl.textContent = Math.round(scale / 1.2 * 100) + '%';
+  }
+
+  document.getElementById('prev').addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage--;
+      document.getElementById('page-' + currentPage).scrollIntoView({ behavior: 'smooth' });
+      updateToolbar();
+    }
+  });
+  document.getElementById('next').addEventListener('click', () => {
+    if (currentPage < pdfDoc.numPages) {
+      currentPage++;
+      document.getElementById('page-' + currentPage).scrollIntoView({ behavior: 'smooth' });
+      updateToolbar();
+    }
+  });
+  document.getElementById('zoom-in').addEventListener('click', async () => {
+    scale = Math.min(scale + 0.2, 3.0);
+    await renderAll();
+    updateToolbar();
+  });
+  document.getElementById('zoom-out').addEventListener('click', async () => {
+    scale = Math.max(scale - 0.2, 0.4);
+    await renderAll();
+    updateToolbar();
+  });
+
+  (async function init() {
+    if (!fileUrl) {
+      loadingEl.textContent = 'No file specified.';
+      return;
+    }
+    try {
+      pdfDoc = await pdfjsLib.getDocument(fileUrl).promise;
+      loadingEl.style.display = 'none';
+      await renderAll();
+      updateToolbar();
+    } catch (err) {
+      loadingEl.textContent = 'Failed to load PDF: ' + err.message;
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+services:
+  notes-share:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notes-share
+    restart: unless-stopped
+    volumes:
+      - notes_share_data:/app/data
+    environment:
+      - SERVICE_URL_NOTESSHARE_8000
+      - 'SIYUAN_URL=http://siyuan:6806'          # internal Docker network address of your SiYuan container
+      - 'SIYUAN_TOKEN=${SIYUAN_API_TOKEN}'        # from SiYuan Settings -> About -> API token
+      - 'ADMIN_TOKEN=${NOTES_SHARE_ADMIN_TOKEN}'  # your own secret, protects the /new form
+      - 'BASE_URL=https://share.drkathiravan.uk'  # the public domain Coolify assigns this service
+      - 'DATA_DIR=/app/data'
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - '-f'
+        - 'http://127.0.0.1:8000/'
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  notes_share_data:

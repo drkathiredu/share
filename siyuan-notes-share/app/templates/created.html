@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link created</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: 60px auto; padding: 0 20px; }
+  .link-box { background: #f5f5f5; padding: 14px; border-radius: 8px; word-break: break-all; margin: 16px 0; font-family: monospace; }
+  a.button { display: inline-block; margin-top: 10px; padding: 10px 16px; background: #2563eb; color: white; border-radius: 6px; text-decoration: none; }
+</style>
+</head>
+<body>
+  <h2>✅ Link created</h2>
+  <div class="link-box">{{ share_url }}</div>
+  <a class="button" href="{{ share_url }}" target="_blank">Open link</a>
+</body>
+</html>
